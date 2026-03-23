@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday 🎉</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            cursor: none;
+            background: linear-gradient(135deg, #1b104a 0%, #3a1c71 45%, #ff6cab 100%);
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            color: white;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        h1 {
+            font-size: 4rem;
+            margin-bottom: 2rem;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out forwards;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.8), 0 0 40px rgba(255, 126, 179, 0.7);
+        }
+
+        .subtitle {
+            font-size: 2rem;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 0.5s forwards;
+            color: #ffe59a;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .custom-cursor {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: screen;
+        }
+
+        .cursor-heart {
+            width: 30px;
+            height: 30px;
+            position: absolute;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease;
+            filter: drop-shadow(0 0 10px rgba(255, 215, 0, 1));
+        }
+
+        .floating-message {
+            position: fixed;
+            font-size: 1.5rem;
+            color: #ffd166;
+            pointer-events: none;
+            z-index: 100;
+            animation: floatUp 3s ease-out forwards;
+            text-shadow: 0 0 10px rgba(255, 214, 102, 0.8);
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(0.5);
+            }
+            50% {
+                opacity: 1;
+                transform: translateY(-50px) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-150px) scale(0.8);
+            }
+        }
+
+        .instructions {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 230, 140, 0.8);
+            font-size: 1rem;
+            z-index: 3;
+            opacity: 0;
+            animation: fadeIn 2s ease-out 2s forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .polaroid {
+            position: fixed;
+            background: white;
+            padding: 15px 15px 50px 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            pointer-events: auto;
+            cursor: pointer;
+            z-index: 10;
+            transition: transform 0.3s ease, z-index 0s 0.3s;
+        }
+
+        .polaroid:hover {
+            transform: scale(1.05) !important;
+            z-index: 100 !important;
+            transition: transform 0.3s ease, z-index 0s 0s;
+        }
+
+        .polaroid img {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .polaroid-caption {
+            text-align: center;
+            font-family: 'Brush Script MT', cursive, 'Segoe Script', cursive;
+            font-size: 0.85rem;
+            color: #333;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        .polaroid.enlarged {
+            z-index: 1000 !important;
+            padding: 20px 20px 60px 20px;
+        }
+
+        .polaroid.enlarged img {
+            width: 400px;
+            height: 400px;
+        }
+
+        .polaroid.enlarged .polaroid-caption {
+            font-size: 1.2rem;
+            margin-top: 15px;
+        }
+
+        .music-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(255, 214, 102, 0.25);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            color: white;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            pointer-events: auto;
+            border: 2px solid rgba(255, 214, 102, 0.6);
+        }
+
+        .music-control:hover {
+            background: rgba(255, 214, 102, 0.45);
+            transform: scale(1.1);
+        }
+
+        .gallery-hint {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 230, 140, 0.9);
+            font-size: 1rem;
+            z-index: 3;
+            opacity: 0;
+            animation: fadeIn 2s ease-out 3s forwards;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            .subtitle {
+                font-size: 1.5rem;
+            }
+            body {
+                cursor: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    
+    <div class="content">
+        <h1>Happy Birthday 🎉</h1>
+        <p class="subtitle">Wishing you a day full of joy</p>
+    </div>
+
+    <div class="instructions">Click anywhere to pop confetti ✨</div>
+    <div class="gallery-hint">🖼️ Click on photos to enlarge them</div>
+    
+    <div class="music-control" id="musicToggle">🎵 Play Music</div>
+    
+    <audio id="backgroundMusic" loop>
+        <source src="ElGrandeToto - Comforter ft. Ayra Starr (Paroles).mp3" type="audio/mpeg">
+    </audio>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // Three.js Setup
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        camera.position.z = 5;
+
+        // Create balloon shape for particles
+        function createBalloonShape() {
+            const shape = new THREE.Shape();
+            const x = 0;
+            const y = 0;
+            shape.absarc(x, y, 0.7, 0, Math.PI * 2, false);
+            shape.moveTo(x, y - 0.7);
+            shape.lineTo(x - 0.1, y - 1.1);
+            shape.lineTo(x + 0.1, y - 1.1);
+            shape.lineTo(x, y - 0.7);
+            return shape;
+        }
+
+        // Floating balloons in background
+        const balloonGeometry = new THREE.ShapeGeometry(createBalloonShape());
+        const balloons = [];
+        
+        for (let i = 0; i < 30; i++) {
+            const material = new THREE.MeshBasicMaterial({
+                color: new THREE.Color().setHSL(Math.random(), 0.9, 0.6),
+                transparent: true,
+                opacity: 0.35,
+                side: THREE.DoubleSide
+            });
+            
+            const balloon = new THREE.Mesh(balloonGeometry, material);
+            balloon.position.x = (Math.random() - 0.5) * 20;
+            balloon.position.y = (Math.random() - 0.5) * 20;
+            balloon.position.z = (Math.random() - 0.5) * 10;
+            balloon.rotation.z = Math.random() * Math.PI;
+            balloon.scale.set(0.22, 0.22, 0.22);
+            
+            balloon.userData = {
+                speedY: Math.random() * 0.012 + 0.006,
+                speedRotation: (Math.random() - 0.5) * 0.02
+            };
+            
+            scene.add(balloon);
+            balloons.push(balloon);
+        }
+
+        // Particle system for cursor trail
+        const particleGeometry = new THREE.BufferGeometry();
+        const particleCount = 100;
+        const positions = new Float32Array(particleCount * 3);
+        const colors = new Float32Array(particleCount * 3);
+        const sizes = new Float32Array(particleCount);
+        const alphas = new Float32Array(particleCount);
+
+        for (let i = 0; i < particleCount; i++) {
+            positions[i * 3] = 0;
+            positions[i * 3 + 1] = 0;
+            positions[i * 3 + 2] = 0;
+            
+            const color = new THREE.Color().setHSL(Math.random(), 0.85, 0.6);
+            colors[i * 3] = color.r;
+            colors[i * 3 + 1] = color.g;
+            colors[i * 3 + 2] = color.b;
+            
+            sizes[i] = 0;
+            alphas[i] = 0;
+        }
+
+        particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        particleGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        particleGeometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+        particleGeometry.setAttribute('alpha', new THREE.BufferAttribute(alphas, 1));
+
+        const particleMaterial = new THREE.PointsMaterial({
+            size: 0.15,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.8,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        });
+
+        const particles = new THREE.Points(particleGeometry, particleMaterial);
+        scene.add(particles);
+
+        // Mouse tracking
+        let mouse = new THREE.Vector2();
+        let targetMouse = new THREE.Vector2();
+        let mouseWorld = new THREE.Vector3();
+        let particleIndex = 0;
+
+        document.addEventListener('mousemove', (event) => {
+            targetMouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            targetMouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+        });
+
+        // Custom cursor element
+        const cursorDiv = document.createElement('div');
+        cursorDiv.className = 'custom-cursor';
+        cursorDiv.innerHTML = `
+            <svg class="cursor-heart" viewBox="0 0 24 24">
+                <path d="M12 2l2.7 5.5L21 8.3l-4.5 4.2L17.5 19 12 16l-5.5 3 1-6.5L3 8.3l6.3-.8L12 2z" fill="#ffd166"/>
+            </svg>
+        `;
+        document.body.appendChild(cursorDiv);
+
+        let cursorPos = { x: 0, y: 0 };
+        document.addEventListener('mousemove', (e) => {
+            cursorPos.x = e.clientX;
+            cursorPos.y = e.clientY;
+        });
+
+        // Birthday messages
+        const messages = [
+            "🎉 Happy Birthday!",
+            "✨ Shine today and always",
+            "🎂 Make a wish",
+            "🎈 Another year of magic",
+            "🌟 You light up every room",
+            "💛 So proud of you",
+            "🥳 Celebrate big!",
+            "🎁 You deserve the best",
+            "🌈 Wishing you joy",
+            "🍰 Sweetest day ever"
+        ];
+
+        // Photo gallery setup
+        const photos = [
+            '11 October 2025 (2).jpg',
+            '11 October 2025.jpg',
+            '20 May 2024.jpg',
+            '22 September 2023.jpg',
+            '23 September 2024.jpg',
+            '26 September 2025.jpg',
+            '28 October 2024.jpg',
+            '30 September 2024.jpg',
+            '4 July 2025.jpg',
+            '4 May 2025.jpg',
+            '4 November 2025.jpg'
+        ];
+
+        // Create floating polaroid photos
+        const polaroids = [];
+        const placedRects = [];
+        const floatMargin = 40;
+        const polaroidSize = { width: 210, height: 260 };
+        const safeRect = {
+            x: (window.innerWidth / 2) - Math.min(700, window.innerWidth * 0.6) / 2,
+            y: (window.innerHeight / 2) - 140,
+            width: Math.min(700, window.innerWidth * 0.6),
+            height: 280
+        };
+
+        function rectsOverlap(a, b) {
+            return (
+                a.x < b.x + b.width &&
+                a.x + a.width > b.x &&
+                a.y < b.y + b.height &&
+                a.y + a.height > b.y
+            );
+        }
+
+        function getNonOverlappingPosition() {
+            const bounds = {
+                left: floatMargin,
+                right: window.innerWidth - floatMargin - polaroidSize.width,
+                top: floatMargin,
+                bottom: window.innerHeight - floatMargin - polaroidSize.height
+            };
+
+            for (let attempt = 0; attempt < 200; attempt++) {
+                const x = bounds.left + Math.random() * Math.max(1, bounds.right - bounds.left);
+                const y = bounds.top + Math.random() * Math.max(1, bounds.bottom - bounds.top);
+                const rect = { x, y, width: polaroidSize.width, height: polaroidSize.height };
+
+                if (rectsOverlap(rect, safeRect)) {
+                    continue;
+                }
+
+                let overlaps = false;
+                for (const placed of placedRects) {
+                    if (rectsOverlap(rect, placed)) {
+                        overlaps = true;
+                        break;
+                    }
+                }
+
+                if (!overlaps) {
+                    placedRects.push(rect);
+                    return { x: x + polaroidSize.width / 2, y: y + polaroidSize.height / 2 };
+                }
+            }
+
+            // Fallback to random within bounds if we couldn't place without overlap
+            const fallbackX = bounds.left + Math.random() * Math.max(1, bounds.right - bounds.left);
+            const fallbackY = bounds.top + Math.random() * Math.max(1, bounds.bottom - bounds.top);
+            return {
+                x: fallbackX + polaroidSize.width / 2,
+                y: fallbackY + polaroidSize.height / 2
+            };
+        }
+
+        photos.forEach((photo, index) => {
+            const polaroid = document.createElement('div');
+            polaroid.className = 'polaroid';
+            
+            // Extract filename without extension for caption
+            const caption = photo.replace('.jpg', '').replace('.jpeg', '').replace('.png', '');
+            
+            polaroid.innerHTML = `
+                <img src="${photo}" alt="Memory ${index + 1}">
+                <div class="polaroid-caption">${caption}</div>
+            `;
+            
+            // Position without covering center text and avoid overlaps
+            const { x, y } = getNonOverlappingPosition();
+            
+            polaroid.style.left = x + 'px';
+            polaroid.style.top = y + 'px';
+            polaroid.style.transform = `translate(-50%, -50%) rotate(${(Math.random() - 0.5) * 20}deg)`;
+            
+            polaroid.userData = {
+                originalTransform: polaroid.style.transform,
+                baseX: x,
+                baseY: y,
+                angle: Math.random() * Math.PI * 2,
+                speed: 0.0005 + Math.random() * 0.001,
+                enlarged: false
+            };
+            
+            // Click to enlarge
+            polaroid.addEventListener('click', (e) => {
+                e.stopPropagation();
+                
+                if (polaroid.userData.enlarged) {
+                    // Shrink back
+                    polaroid.classList.remove('enlarged');
+                    polaroid.style.left = polaroid.userData.baseX + 'px';
+                    polaroid.style.top = polaroid.userData.baseY + 'px';
+                    polaroid.style.transform = polaroid.userData.originalTransform;
+                    polaroid.userData.enlarged = false;
+                } else {
+                    // Enlarge
+                    polaroid.classList.add('enlarged');
+                    polaroid.style.left = '50%';
+                    polaroid.style.top = '50%';
+                    polaroid.style.transform = 'translate(-50%, -50%) rotate(0deg)';
+                    polaroid.userData.enlarged = true;
+                }
+            });
+            
+            document.body.appendChild(polaroid);
+            polaroids.push(polaroid);
+        });
+
+        // Music control
+        const musicToggle = document.getElementById('musicToggle');
+        const backgroundMusic = document.getElementById('backgroundMusic');
+        let musicPlaying = false;
+
+        musicToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (musicPlaying) {
+                backgroundMusic.pause();
+                musicToggle.textContent = '🎵 Play Music';
+                musicPlaying = false;
+            } else {
+                backgroundMusic.play();
+                musicToggle.textContent = '🎵 Pause Music';
+                musicPlaying = true;
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            const message = document.createElement('div');
+            message.className = 'floating-message';
+            message.textContent = messages[Math.floor(Math.random() * messages.length)];
+            message.style.left = e.clientX + 'px';
+            message.style.top = e.clientY + 'px';
+            document.body.appendChild(message);
+
+            // Create burst effect
+            for (let i = 0; i < 10; i++) {
+                const angle = (Math.PI * 2 * i) / 10;
+                const speed = 0.3;
+                addBurstParticle(mouseWorld.x + Math.cos(angle) * speed, 
+                              mouseWorld.y + Math.sin(angle) * speed,
+                              mouseWorld.z);
+            }
+
+            setTimeout(() => message.remove(), 3000);
+        });
+
+        function addBurstParticle(x, y, z) {
+            const positions = particleGeometry.attributes.position.array;
+            const sizes = particleGeometry.attributes.size.array;
+            const alphas = particleGeometry.attributes.alpha.array;
+
+            positions[particleIndex * 3] = x;
+            positions[particleIndex * 3 + 1] = y;
+            positions[particleIndex * 3 + 2] = z;
+            sizes[particleIndex] = Math.random() * 0.3 + 0.2;
+            alphas[particleIndex] = 1;
+
+            particleIndex = (particleIndex + 1) % particleCount;
+        }
+
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Smooth cursor follow
+            mouse.x += (targetMouse.x - mouse.x) * 0.1;
+            mouse.y += (targetMouse.y - mouse.y) * 0.1;
+
+            // Update cursor position in 3D space
+            mouseWorld.set(mouse.x * 5, mouse.y * 5, 0);
+
+            // Update custom cursor element
+            cursorDiv.style.left = cursorPos.x + 'px';
+            cursorDiv.style.top = cursorPos.y + 'px';
+
+            // Add trail particles
+            if (Math.random() > 0.3) {
+                const positions = particleGeometry.attributes.position.array;
+                const sizes = particleGeometry.attributes.size.array;
+                const alphas = particleGeometry.attributes.alpha.array;
+
+                positions[particleIndex * 3] = mouseWorld.x + (Math.random() - 0.5) * 0.3;
+                positions[particleIndex * 3 + 1] = mouseWorld.y + (Math.random() - 0.5) * 0.3;
+                positions[particleIndex * 3 + 2] = mouseWorld.z;
+                sizes[particleIndex] = Math.random() * 0.2 + 0.1;
+                alphas[particleIndex] = 1;
+
+                particleIndex = (particleIndex + 1) % particleCount;
+            }
+
+            // Fade out particles
+            const alphas = particleGeometry.attributes.alpha.array;
+            const sizes = particleGeometry.attributes.size.array;
+            for (let i = 0; i < particleCount; i++) {
+                alphas[i] *= 0.96;
+                sizes[i] *= 0.98;
+            }
+
+            particleGeometry.attributes.position.needsUpdate = true;
+            particleGeometry.attributes.size.needsUpdate = true;
+            particleGeometry.attributes.alpha.needsUpdate = true;
+
+            // Animate floating balloons
+            balloons.forEach(balloon => {
+                balloon.position.y += balloon.userData.speedY;
+                balloon.rotation.z += balloon.userData.speedRotation;
+                
+                if (balloon.position.y > 10) {
+                    balloon.position.y = -10;
+                }
+
+                // Subtle pulsing effect
+                const scale = 0.22 + Math.sin(Date.now() * 0.001 + balloon.position.x) * 0.02;
+                balloon.scale.set(scale, scale, scale);
+            });
+
+            // Animate polaroids - gentle floating motion
+            polaroids.forEach(polaroid => {
+                if (!polaroid.userData.enlarged) {
+                    polaroid.userData.angle += polaroid.userData.speed;
+                    const offsetX = Math.cos(polaroid.userData.angle) * 30;
+                    const offsetY = Math.sin(polaroid.userData.angle * 0.7) * 20;
+                    
+                    polaroid.style.left = (polaroid.userData.baseX + offsetX) + 'px';
+                    polaroid.style.top = (polaroid.userData.baseY + offsetY) + 'px';
+                }
+            });
+
+            renderer.render(scene, camera);
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Start animation
+        animate();
+
+        // Mobile detection - show default cursor on touch devices
+        if ('ontouchstart' in window) {
+            document.body.style.cursor = 'auto';
+            cursorDiv.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
